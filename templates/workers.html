@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Workers | Employee Management System{% endblock %}
+{% block content %}
+<div class="heading"><div><div class="eyebrow">EMPLOYEES</div><h1>Worker Management</h1><p class="muted">Search, edit, and maintain worker records</p></div>{% if session.user_role in ('ADMIN','HR') %}<a class="btn primary" href="{{ url_for('new_worker') }}">+ Add Worker</a>{% endif %}</div>
+<section class="card">
+  <form method="get" class="filters">
+    <input name="q" value="{{ search }}" placeholder="Search ID or name" aria-label="Search workers">
+    <select name="status" aria-label="Filter status">
+      {% for option in ['ALL','ACTIVE','ON_LEAVE','RESIGNED','INACTIVE'] %}
+      <option value="{{ option }}" {% if status == option %}selected{% endif %}>{{ option.replace('_', ' ').title() }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Worker ID</th><th>Name</th><th>Factory</th><th>Department</th><th>Designation</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for w in workers %}
+      <tr>
+        <td><strong>{{ w.worker_code }}</strong></td><td>{{ w.full_name }}</td><td>{{ w.factory_name }}</td>
+        <td>{{ w.department_name }}</td><td>{{ w.designation_name }}</td>
+        <td><span class="pill {{ 'active' if w.employment_status=='ACTIVE' else '' }}">{{ w.employment_status }}</span></td>
+        <td class="actions">
+          {% if session.user_role in ('ADMIN','HR') %}<a class="btn small" href="{{ url_for('edit_worker', worker_id=w.worker_id) }}">Edit</a>
+          {% if w.employment_status in ('ACTIVE','INACTIVE') %}
+          <form method="post" action="{{ url_for('toggle_worker', worker_id=w.worker_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn small secondary" type="submit" onclick="return confirm('Change status for this worker?')">{{ 'Deactivate' if w.employment_status == 'ACTIVE' else 'Restore' }}</button>
+          </form>
+          {% endif %}{% else %}View only{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">No matching worker records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted small">Displays up to 200 recent matching workers. Records are deactivated rather than physically deleted so payroll and audit history can remain intact.</p>
+</section>
+{% endblock %}

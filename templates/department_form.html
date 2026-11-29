@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Department | Employee Management System{% endblock %}
+{% block content %}
+<div class="heading"><div><div class="eyebrow">FACTORY STRUCTURE</div><h1>{{ 'Edit Department' if department.get('department_id') else 'Add Department' }}</h1></div><a class="btn" href="{{ url_for('departments') }}">← Departments</a></div>
+<section class="card form-card">
+{% if errors %}<div class="notice error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Factory *
+    <select name="factory_id" required>
+      <option value="">Select factory</option>
+      {% for f in factories %}<option value="{{ f.factory_id }}" {% if department.get('factory_id')|string == f.factory_id|string %}selected{% endif %}>{{ f.factory_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Department name * <input name="department_name" maxlength="100" required value="{{ department.get('department_name','') }}" placeholder="Sewing"></label>
+  <button class="btn primary" type="submit">Save Department</button>
+</form>
+</section>
+{% endblock %}

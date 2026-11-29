@@ -1,0 +1,70 @@
+/* EMS full-width responsive form layout, all roles; CSS only. */
+.container { width:100%; max-width:1600px; }
+main.container { padding-top:24px; }
+.card {min-width:0;}
+.form-card { max-width:none; }
+.form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.grid2 > .card { min-width:0; }
+/* Fix: .form was flex-direction:column, while .compact-form did not override it. */
+form.form.compact-form {
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(195px,1fr));
+  align-items:end;
+  gap:16px;
+  width:100%;
+  margin:0;
+}
+form.form.compact-form > label {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  min-width:0;
+  max-width:none;
+  width:100%;
+  margin:0;
+}
+form.form.compact-form > label > input,
+form.form.compact-form > label > select,
+form.form.compact-form > label > textarea {
+  display:block;
+  min-width:0;
+  max-width:none;
+  width:100%;
+}
+form.form.compact-form > .btn {
+  align-self:end;
+  justify-self:start;
+  min-width:152px;
+  white-space:nowrap;
+}
+/* Twin-column forms: Shift Setup, Salary Setup, Compliance, etc. */
+.grid2 > .card > form.form:not(.compact-form) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+  gap:14px;
+  width:100%;
+}
+.grid2 > .card > form.form:not(.compact-form) > label {min-width:0; width:100%; margin:0;}
+.grid2 > .card > form.form:not(.compact-form) > .form-grid,
+.grid2 > .card > form.form:not(.compact-form) > p,
+.grid2 > .card > form.form:not(.compact-form) > .safe-note,
+.grid2 > .card > form.form:not(.compact-form) > .info {grid-column:1/-1;}
+.grid2 > .card > form.form:not(.compact-form) > .btn,
+.grid2 > .card > form.form:not(.compact-form) > .button-row {grid-column:1/-1;justify-self:start;}
+.card .table-wrap {width:100%;overflow-x:auto;}
+.button-row,.heading {flex-wrap:wrap;}
+@media(max-width:1080px) {
+  .grid2{grid-template-columns:1fr;}
+  form.form.compact-form{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));}
+}
+@media(max-width:720px) {
+  main.container{padding-top:16px;}
+  .form-grid,.grid2{grid-template-columns:1fr;}
+  form.form.compact-form,
+  .grid2 > .card > form.form:not(.compact-form){grid-template-columns:1fr;}
+  form.form.compact-form > .btn,
+  .grid2 > .card > form.form:not(.compact-form) > .btn{width:100%;justify-self:stretch;}
+  .card{padding:16px;}
+}

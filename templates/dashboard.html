@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Employee Management System{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><div class="eyebrow">OVERVIEW</div><h1>{{"Admin Dashboard" if session.user_role=="ADMIN" else "HR Dashboard"}}</h1></div>
+  <a href="{{ url_for('new_worker') }}" class="btn primary">+ Add Worker</a>
+</div>
+<div class="stat-grid">
+  <section class="stat"><span>All Workers</span><strong>{{ total_workers }}</strong></section>
+  <section class="stat"><span>Active Workers</span><strong>{{ active_workers }}</strong></section>
+  <section class="stat"><span>Departments</span><strong>{{ total_departments }}</strong></section>
+  <section class="stat"><span>Mid-Month Exit</span><strong class="small-value"><a href="{{ url_for('exits_page') }}">Open</a></strong></section>
+</div>
+<section class="card">
+  <div class="heading compact"><h2>Recently Added Workers</h2><a href="{{ url_for('workers') }}">View all</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Worker ID</th><th>Name</th><th>Department</th><th>Joining Date</th></tr></thead>
+    <tbody>
+      {% for w in recent_workers %}
+      <tr><td>{{ w.worker_code }}</td><td>{{ w.full_name }}</td><td>{{ w.department_name }}</td><td>{{ w.joining_date }}</td></tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">No workers registered yet. Add your first worker.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+{% endblock %}

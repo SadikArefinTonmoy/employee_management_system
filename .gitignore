@@ -1,0 +1,28 @@
+# Environment and passwords
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local logs and backups
+*.log
+*.bak
+*.backup
+*_backup.sql
+*.dump
+
+# Local database credentials
+sql/03_create_app_user.sql
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Login | Employee Management System{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="card login-card">
+    <div class="eyebrow">SECURE SIGN IN</div>
+    <h1>Sign In</h1>
+    
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username <input name="username" autocomplete="username" maxlength="80" required autofocus></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn primary full" type="submit">Sign in</button>
+    </form>
+    
+  </div>
+</section>
+{% endblock %}

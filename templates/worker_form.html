@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Worker' if worker.get('worker_id') else 'Add Worker' }} | Employee Management System{% endblock %}
+{% block content %}
+<div class="heading"><div><div class="eyebrow">WORKER PROFILE</div><h1>{{ 'Edit Worker' if worker.get('worker_id') else 'Add New Worker' }}</h1><p class="muted">All required fields are marked with *</p></div><a href="{{ url_for('workers') }}" class="btn">← Workers</a></div>
+<section class="card form-card">
+  {% if errors %}<div class="notice error"><strong>Please fix:</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label>Factory *
+        <select name="factory_id" required>
+          <option value="">Select factory</option>
+          {% for f in factories %}<option value="{{ f.factory_id }}" {% if worker.get('factory_id')|string == f.factory_id|string %}selected{% endif %}>{{ f.factory_name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Worker ID * <input name="worker_code" maxlength="25" required value="{{ worker.get('worker_code','') }}" placeholder="W001"></label>
+      <label>Full name * <input name="full_name" maxlength="150" required value="{{ worker.get('full_name','') }}" placeholder="Example Worker"></label>
+      <label>Joining date * <input type="date" name="joining_date" required value="{{ worker.get('joining_date','') }}"></label>
+      <label>Phone <input name="phone" maxlength="20" value="{{ worker.get('phone') or '' }}"></label>
+      <label>Email <input type="email" name="email" maxlength="150" value="{{ worker.get('email') or '' }}"></label>
+      <label>Department *
+        <select name="department_id" required>
+          <option value="">Select department</option>
+          {% for d in departments %}<option value="{{ d.department_id }}" {% if worker.get('department_id')|string == d.department_id|string %}selected{% endif %}>{{ d.department_name }} (Factory {{ d.factory_id }}){% if not d.is_active %} — Inactive{% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Designation *
+        <select name="designation_id" required>
+          <option value="">Select designation</option>
+          {% for d in designations %}<option value="{{ d.designation_id }}" {% if worker.get('designation_id')|string == d.designation_id|string %}selected{% endif %}>{{ d.designation_name }} (Factory {{ d.factory_id }}){% if not d.is_active %} — Inactive{% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Employment status
+        <select name="employment_status">
+          {% for option in ['ACTIVE','ON_LEAVE','INACTIVE'] %}<option value="{{ option }}" {% if worker.get('employment_status','ACTIVE') == option %}selected{% endif %}>{{ option.replace('_',' ').title() }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <p class="muted small">Department and designation must belong to the selected factory. This is verified in Python and in MySQL foreign key constraints.</p>
+    <div class="button-row"><button class="btn primary" type="submit">{{ 'Save Changes' if worker.get('worker_id') else 'Create Worker' }}</button><a class="btn secondary" href="{{ url_for('workers') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}
