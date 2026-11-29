@@ -4,7 +4,7 @@
 **Stack:** Python 3.11+ · Flask · MySQL 8.0.16+ · HTML/CSS/JavaScript · MySQL Workbench  
 **Context:** Fictional Bangladesh garment factory; suitable for a 3-person university team.  
 **Project version:** 2.0 — newly reconstructed from the earlier course prototype, with mid-month employee exits and final salary settlement.
-
+5. Copy `sql/03_create_app_user.example.sql` to `sql/03_create_app_user.sql`. Replace the example password with a strong password. Execute the copied SQL file in MySQL Workbench and use the same password in your local `.env` file. Never upload actual passwords to GitHub.
 ## What is included?
 
 - Admin login with hashed password and CSRF protection.
@@ -29,7 +29,7 @@
 
 1. `sql/01_schema_v1.sql` — database `employee_management_system`, 26 tables
 2. `sql/02_demo_setup.sql` — fictional factory, departments, positions, salary policy and TWO example workers W001/W002
-3. `sql/03_create_app_user.sql` — **first replace `REPLACE_WITH_A_STRONG_PASSWORD` with a strong unique password** and then run once. The user `ems_app` is granted only the application permissions it needs.
+3. Copy `sql/03_create_app_user.example.sql` to `sql/03_create_app_user.sql`. Replace the example password with your own strong password. Run the copied SQL file in MySQL Workbench and use the same password in your local `.env` file. Never upload real passwords to GitHub.
 4. Optional: `sql/04_sample_workers.sql` adds W003; `sql/06_optional_advanced_sql.sql` adds views/procedures for demonstration.
 
 **3. Configure:** In the project folder, copy `.env.example` to `.env` and edit it with Notepad. Example:
@@ -139,3 +139,8 @@ Run the offline 15-day demo using `python demo_half_month_salary.py`, or run all
 - Member 3: Flask backend, salary calculations, transaction correctness and testing.
 
 Create a shared **GitHub repository**. All three should make meaningful commits, maintain README and show working database interactions for DBMS demonstration.
+## Installation Guide
+
+For complete installation and configuration instructions, see:
+
+[English Setup Guide](SETUP_GUIDE_EN.md)
