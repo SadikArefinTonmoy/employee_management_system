@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Notice Board | Employee Management System{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><div class="eyebrow">ANNOUNCEMENTS</div><h1>Notice Board</h1>
+  <p class="muted">Latest announcements for employees and supervisors.</p></div>
+</div>
+
+{% if can_manage %}
+<section class="card">
+  <h2>Publish a Notice</h2>
+  <form class="form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="create">
+    <label>Notice Title<input type="text" name="title" maxlength="160" required></label>
+    <label>Notice Message<textarea name="body" rows="5" maxlength="5000" required></textarea></label>
+    <label>Expiration Date (optional)<input type="date" name="expires_on"></label>
+    <div><button type="submit" class="btn primary">Publish Notice</button></div>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>{{ 'All Notices' if can_manage else 'Published Notices' }}</h2>
+  {% for n in notices %}
+  <article class="ems-notice-item">
+    <div class="ems-notice-heading">
+      <h3>{{ n.title }}</h3>
+      {% if can_manage %}
+        <span class="pill {{ 'active' if n.is_published else '' }}">{{ 'Published' if n.is_published else 'Hidden' }}</span>
+      {% endif %}
+    </div>
+    <p class="muted small">{{ n.created_at }} · Posted by {{ n.publisher }}{% if n.expires_on %} · Expires {{ n.expires_on }}{% endif %}</p>
+    <p class="ems-preserve-lines">{{ n.body }}</p>
+    {% if can_manage %}
+    <form method="post" class="ems-inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="notice_id" value="{{ n.notice_id }}">
+      <input type="hidden" name="action" value="{{ 'unpublish' if n.is_published else 'publish' }}">
+      <button class="btn small" type="submit">{{ 'Hide Notice' if n.is_published else 'Publish Again' }}</button>
+    </form>
+    {% endif %}
+  </article>
+  {% else %}
+  <p class="muted">No notices are available.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -450,6 +450,8 @@ from extra_routes import register_extra_routes
 register_extra_routes(app, database, login_required, visible_factory_id, permitted_factory, log_action)
 from role_routes import register_role_routes
 register_role_routes(app, database, login_required, log_action)
+from notice_routes import register_notice_routes
+register_notice_routes(app, database, login_required, log_action)
 
 
 @app.errorhandler(403)

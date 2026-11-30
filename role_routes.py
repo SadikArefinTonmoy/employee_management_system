@@ -142,7 +142,8 @@ def register_role_routes(app, database, login_required, log_action):
            (SELECT COUNT(*) FROM leave_requests l JOIN workers w ON l.worker_id=w.worker_id
             WHERE w.factory_id=%s AND w.department_id=%s AND l.approval_status='PENDING') AS pending_leave''',
             (supervisor['factory_id'],supervisor['department_id'],supervisor['factory_id'],supervisor['department_id']), True)
-        return render_template('supervisor_dashboard.html', supervisor=supervisor,workers=workers,stats=stats)
+        notices = query('''SELECT notice_id, title, body, created_at FROM notices WHERE is_published=1 AND (expires_on IS NULL OR expires_on>=CURRENT_DATE()) ORDER BY created_at DESC, notice_id DESC LIMIT 3''')
+        return render_template('supervisor_dashboard.html', supervisor=supervisor,workers=workers,stats=stats,notices=notices)
 
     @app.route('/my')
     @login_required
@@ -160,27 +161,59 @@ def register_role_routes(app, database, login_required, log_action):
         leave = query('''SELECT l.*,t.leave_name FROM leave_requests l JOIN leave_types t
                  ON t.leave_type_id=l.leave_type_id WHERE l.worker_id=%s ORDER BY l.leave_request_id DESC LIMIT 15''',(wid,))
         overtime = query('SELECT started_at,ended_at,approved_minutes,approval_status FROM overtime_requests WHERE worker_id=%s ORDER BY overtime_id DESC LIMIT 12',(wid,))
-        return render_template('employee_dashboard.html',worker=worker,attendance=attendance,payslips=payslips,leave=leave,overtime=overtime)
+        notices = query('''SELECT notice_id, title, body, created_at FROM notices WHERE is_published=1 AND (expires_on IS NULL OR expires_on>=CURRENT_DATE()) ORDER BY created_at DESC, notice_id DESC LIMIT 3''')
+        return render_template('employee_dashboard.html',worker=worker,attendance=attendance,payslips=payslips,leave=leave,overtime=overtime,notices=notices)
+
+    def complaint_worker_id():
+        # Supervisors can raise complaints as employees, not on behalf of the team.
+        allowed('WORKER', 'SUPERVISOR')
+        worker_id = session.get('worker_id')
+        if not worker_id:
+            abort(403)
+        worker = query('SELECT factory_id FROM workers WHERE worker_id=%s',
+                       (worker_id,), True)
+        if not worker or worker['factory_id'] != session.get('factory_id'):
+            abort(403)
+        return worker_id
 
     @app.route('/my/complaints', methods=['GET', 'POST'])
     @login_required
     def employee_complaints():
-        wid = own_worker_id()
-        if request.method=='POST':
-            subject = request.form.get('subject','').strip()[:160]
-            detail = request.form.get('description','').strip()[:2000]
+        wid = complaint_worker_id()
+        if request.method == 'POST':
+            subject = request.form.get('subject', '').strip()[:160]
+            detail = request.form.get('description', '').strip()[:2000]
             if not subject or not detail:
-                flash('Subject and description are required.','error')
+                flash('Subject and description are required.', 'error')
             else:
                 with database() as db:
                     c = db.cursor()
-                    c.execute('INSERT INTO complaints(worker_id,subject,description) VALUES(%s,%s,%s)',(wid,subject,detail))
-                    log_action(c,'CREATE','complaints',c.lastrowid,{'worker_id':wid})
+                    c.execute('INSERT INTO complaints(worker_id,subject,description) VALUES(%s,%s,%s)',
+                              (wid, subject, detail))
+                    log_action(c, 'CREATE', 'complaints', c.lastrowid, {'worker_id': wid})
                 flash('Your complaint was submitted.', 'success')
                 return redirect(url_for('employee_complaints'))
-        rows = query('''SELECT complaint_id,subject,description,complaint_status,created_at,resolution_notes
-                       FROM complaints WHERE worker_id=%s ORDER BY complaint_id DESC''',(wid,))
-        return render_template('employee_complaints.html',rows=rows)
+        rows = query('''SELECT complaint_id, subject, description, complaint_status,
+                       created_at, resolution_notes FROM complaints
+                       WHERE worker_id=%s AND deleted_at IS NULL
+                       ORDER BY complaint_id DESC''', (wid,))
+        return render_template('employee_complaints.html', rows=rows)
+
+    @app.post('/my/complaints/<int:complaint_id>/delete')
+    @login_required
+    def delete_own_complaint(complaint_id):
+        wid = complaint_worker_id()
+        with database() as db:
+            c = db.cursor()
+            c.execute('''UPDATE complaints SET deleted_at=NOW()
+                         WHERE complaint_id=%s AND worker_id=%s AND deleted_at IS NULL''',
+                      (complaint_id, wid))
+            if c.rowcount != 1:
+                abort(404)
+            log_action(c, 'HIDE', 'complaints', complaint_id,
+                       {'worker_id': wid, 'reason': 'submitter_removed'})
+        flash('Complaint removed from your list.', 'success')
+        return redirect(url_for('employee_complaints'))
 
     @app.route('/my/leave', methods=['GET', 'POST'])
     @login_required

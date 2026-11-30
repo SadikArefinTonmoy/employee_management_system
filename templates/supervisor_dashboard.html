@@ -1,3 +1,10 @@
 {% extends 'base.html' %}{% block content %}<div class="heading"><div><div class="eyebrow">SUPERVISOR DASHBOARD</div><h1>My Team</h1><p class="muted">{{supervisor.full_name}}</p></div></div>
 <div class="stat-grid"><section class="stat"><span>Team Members</span><strong>{{workers|length}}</strong></section><section class="stat"><span>Pending Overtime</span><strong>{{stats.pending_overtime}}</strong></section><section class="stat"><span>Pending Leave</span><strong>{{stats.pending_leave}}</strong></section></div>
-<section class="card"><div class="button-row"><a class="btn" href="{{url_for('attendance_page')}}">Record Attendance</a><a class="btn" href="{{url_for('overtime_page')}}">Approve Overtime</a><a class="btn" href="{{url_for('leave_page')}}">Review Leave</a></div></section><section class="card"><h2>Team Directory</h2><table><thead><tr><th>Worker ID</th><th>Employee</th><th>Status</th></tr></thead><tbody>{% for w in workers %}<tr><td>{{w.worker_code}}</td><td>{{w.full_name}}</td><td>{{w.employment_status}}</td></tr>{% endfor %}</tbody></table></section>{% endblock %}
+<section class="card"><div class="button-row"><a class="btn" href="{{url_for('attendance_page')}}">Record Attendance</a><a class="btn" href="{{url_for('overtime_page')}}">Approve Overtime</a><a class="btn" href="{{url_for('leave_page')}}">Review Leave</a></div></section><section class="card"><h2>Team Directory</h2><table><thead><tr><th>Worker ID</th><th>Employee</th><th>Status</th></tr></thead><tbody>{% for w in workers %}<tr><td>{{w.worker_code}}</td><td>{{w.full_name}}</td><td>{{w.employment_status}}</td></tr>{% endfor %}</tbody></table></section>
+<section class="card">
+  <div class="heading compact"><h2>Latest Notices</h2><a href="{{url_for('notices_page')}}">Notice Board</a></div>
+  {% for n in notices %}
+  <div class="ems-notice-item"><strong>{{ n.title }}</strong><div class="muted small">{{ n.created_at }}</div><p class="ems-preserve-lines">{{ n.body }}</p></div>
+  {% else %}<p class="muted">No published notices.</p>{% endfor %}
+</section>
+{% endblock %}

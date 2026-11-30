@@ -1,0 +1,13 @@
+/* Optional UI additions for complaints and the notice board. */
+.ems-notice-item { padding: 18px 0; border-bottom: 1px solid #e9edf3; }
+.ems-notice-item:last-child { border-bottom: 0; }
+.ems-notice-heading { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.ems-notice-heading h3 { margin: 0; font-size: 17px; }
+.ems-preserve-lines { white-space:pre-wrap; overflow-wrap:anywhere; }
+.ems-inline-form { display:inline-block; margin-top:8px; }
+.ems-filter-actions { margin-bottom:18px; flex-wrap:wrap; }
+.ems-review-form { min-width:220px; }
+.ems-review-form label { font-size:12px; }
+.ems-btn-danger { color:#a33d37; border-color:#e7bcb8; background:#fff9f8; }
+.ems-btn-danger:hover { background:#ffeded; }
+@media (max-width: 600px) { .ems-review-form { min-width:180px; } }

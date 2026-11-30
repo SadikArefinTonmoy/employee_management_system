@@ -422,33 +422,54 @@ def register_feature_routes(app, database, login_required, visible_factory_id, p
         return render_template('leave.html',rows=rows,workers=worker_options(),
                                leave_types=fetch('SELECT * FROM leave_types WHERE is_active=1 ORDER BY leave_name'))
 
-    @app.route('/complaints',methods=['GET','POST'])
+    @app.route('/complaints', methods=['GET', 'POST'])
     @login_required
     def complaints_page():
-        require_role('ADMIN','HR')
-        if request.method=='POST':
-            if request.form.get('action')=='create': abort(403)
+        require_role('ADMIN', 'HR')
+        if request.method == 'POST':
             try:
                 with database() as conn:
-                    c=conn.cursor(dictionary=True)
-                    cid=positive_id(request.form['complaint_id']);status=request.form['complaint_status']
-                    if status not in ('OPEN','IN_REVIEW','RESOLVED','CLOSED'):raise ValueError('Invalid complaint status')
-                    c.execute('''SELECT c.worker_id,w.factory_id FROM complaints c JOIN workers w ON w.worker_id=c.worker_id
-                      WHERE c.complaint_id=%s FOR UPDATE''',(cid,))
-                    row=c.fetchone()
-                    if not row:abort(404)
-                    if not permitted_factory(row['factory_id']):abort(403)
-                    c.execute('UPDATE complaints SET complaint_status=%s,resolution_notes=%s WHERE complaint_id=%s',
-                              (status,request.form.get('resolution_notes','')[:2000],cid))
-                    log_action(c,'UPDATE','complaints',cid,{'status':status})
-                flash('Complaint saved.','success')
-            except (ValueError,KeyError,mysql.connector.IntegrityError) as e: return notify_error(e,'complaints_page')
+                    c = conn.cursor(dictionary=True)
+                    cid = positive_id(request.form['complaint_id'])
+                    status = request.form['complaint_status']
+                    if status not in ('OPEN', 'IN_REVIEW', 'RESOLVED', 'CLOSED'):
+                        raise ValueError('Invalid complaint status')
+                    c.execute('''SELECT c.worker_id, w.factory_id, c.deleted_at,
+                                        c.review_dismissed_at
+                                 FROM complaints c JOIN workers w ON w.worker_id=c.worker_id
+                                 WHERE c.complaint_id=%s FOR UPDATE''', (cid,))
+                    row = c.fetchone()
+                    if not row:
+                        abort(404)
+                    if not permitted_factory(row['factory_id']):
+                        abort(403)
+                    if row['deleted_at'] is not None or row['review_dismissed_at'] is not None:
+                        flash('Complaint is no longer in the active review queue.', 'error')
+                        return redirect(url_for('complaints_page'))
+                    c.execute('''UPDATE complaints
+                                 SET complaint_status=%s, resolution_notes=%s,
+                                     review_dismissed_at=NOW()
+                                 WHERE complaint_id=%s''',
+                              (status, request.form.get('resolution_notes', '')[:2000], cid))
+                    log_action(c, 'REVIEW', 'complaints', cid,
+                               {'status': status, 'removed_from_queue': True})
+                flash('Review saved. Complaint moved to archive.', 'success')
+            except (ValueError, KeyError, mysql.connector.IntegrityError) as err:
+                return notify_error(err, 'complaints_page')
             return redirect(url_for('complaints_page'))
-        fid=visible_factory_id()
-        rows=fetch('''SELECT c.*,w.worker_code,w.full_name FROM complaints c
-             JOIN workers w ON w.worker_id=c.worker_id'''+(' WHERE w.factory_id=%s' if fid else '')+
-             ' ORDER BY c.complaint_id DESC LIMIT 150',(fid,) if fid else ())
-        return render_template('complaints.html',rows=rows,workers=worker_options())
+
+        archived = request.args.get('view') == 'archive'
+        fid = visible_factory_id()
+        where = ' WHERE c.deleted_at IS NULL AND c.review_dismissed_at IS '
+        where += 'NOT NULL' if archived else 'NULL'
+        params = ()
+        if fid is not None:
+            where += ' AND w.factory_id=%s'
+            params = (fid,)
+        rows = fetch('''SELECT c.*, w.worker_code, w.full_name
+                      FROM complaints c JOIN workers w ON w.worker_id=c.worker_id''' +
+                     where + ' ORDER BY c.complaint_id DESC LIMIT 150', params)
+        return render_template('complaints.html', rows=rows, archived=archived)
 
     @app.route('/payroll',methods=['GET','POST'])
     @login_required

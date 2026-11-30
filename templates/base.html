@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Employee Management System{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='landscape.css', v='20261129-wide1') }}"><link rel="stylesheet" href="{{ url_for('static', filename='ui_cleanup.css', v='20261129-clean1') }}"></head><body>
+<title>{% block title %}Employee Management System{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='landscape.css', v='20261129-wide1') }}"><link rel="stylesheet" href="{{ url_for('static', filename='ui_cleanup.css', v='20261129-clean1') }}"><link rel="stylesheet" href="{{ url_for('static', filename='complaints_notices.css') }}"></head><body>
 <header class="topbar"><div class="container nav">
 <a class="brand" href="{{ url_for('dashboard') }}">Employee <span>Management System</span></a>
 {% if session.get('user_id') %}
@@ -18,7 +18,7 @@
 {% elif role=='WORKER' %}
 <a href="{{url_for('employee_dashboard')}}">My Profile</a><a href="{{url_for('employee_leave')}}">My Leave</a><a href="{{url_for('employee_complaints')}}">My Complaints</a>
 {% endif %}
-</nav>
+<a href="{{url_for('notices_page')}}">Notice Board</a></nav>
 <div class="rightnav"><span class="muted small">{{session.username}} · {{'EMPLOYEE' if role=='WORKER' else role}}</span>
 <a href="{{url_for('change_password')}}" class="link-button">Password</a>
 <form method="post" action="{{url_for('logout')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="link-button">Sign out</button></form></div>
