@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Chat with {{ peer.full_name }} | Employee Management System{% endblock %}
+{% block content %}
+<section class="ems-messenger" aria-label="Private conversation">
+  <div class="ems-messenger-head">
+    <a class="ems-messenger-return" href="{{ url_for('employee_messages') }}" aria-label="Back to conversation list">← Back</a>
+    <span class="ems-avatar" aria-hidden="true">{{ peer.full_name[:1]|upper }}</span>
+    <div class="ems-messenger-person"><strong>{{ peer.full_name }}</strong><small>{{ peer.worker_code }} · Private chat</small></div>
+    <button type="button" class="ems-messenger-back ems-messenger-contact-button" id="ems-contact-toggle" aria-controls="ems-contact-details" aria-expanded="false">Contacts</button>
+  </div>
+  <div class="ems-contact-panel" id="ems-contact-details" hidden aria-label="Contact details">
+    <div><span class="ems-contact-label">Name</span><strong>{{ peer.full_name }}</strong></div>
+    <div><span class="ems-contact-label">Phone number</span><span>{{ peer.phone or 'Not provided' }}</span></div>
+    <div><span class="ems-contact-label">Email</span><span>{{ peer.email or 'Not provided' }}</span></div>
+  </div>
+  <div class="ems-messenger-history" id="ems-chat-history" aria-label="Message history" role="log" aria-live="polite">
+    {% for m in messages %}
+    <div class="ems-chat-message {{ 'mine' if m.sender_user_id == current_user_id else 'theirs' }}" data-message-id="{{ m.message_id }}">
+      <div class="ems-chat-body">{{ m.message_text }}</div>
+      <time>{{ m.created_at.strftime('%b %d, %H:%M') }}</time>
+    </div>
+    {% else %}<p class="ems-messenger-empty" id="ems-no-messages">Start your conversation</p>{% endfor %}
+  </div>
+  <form method="post" class="ems-messenger-compose" id="ems-messenger-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="ems-message-input" class="sr-only">Your message</label>
+    <textarea id="ems-message-input" name="message" rows="1" minlength="1" maxlength="2000" placeholder="Type a message..." required></textarea>
+    <button type="submit" aria-label="Send message" title="Send message">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+    </button>
+  </form>
+</section>
+<script>
+(() => {
+  'use strict';
+  const history = document.getElementById('ems-chat-history');
+  const form = document.getElementById('ems-messenger-form');
+  const input = document.getElementById('ems-message-input');
+  const peerId = {{ peer.user_id | tojson }};
+  const contactToggle = document.getElementById('ems-contact-toggle');
+  const contactDetails = document.getElementById('ems-contact-details');
+  if (contactToggle && contactDetails) {
+    contactToggle.addEventListener('click', () => {
+      const opening = contactDetails.hidden;
+      contactDetails.hidden = !opening;
+      contactToggle.setAttribute('aria-expanded', String(opening));
+    });
+  }
+  let latest = Number(history.querySelector('[data-message-id]:last-of-type')?.dataset.messageId || 0);
+  history.scrollTop = history.scrollHeight;
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 145) + 'px';
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      if (input.value.trim()) form.requestSubmit();
+    }
+  });
+  function appendMessage(item) {
+    const bubble = document.createElement('div');
+    bubble.className = 'ems-chat-message ' + (item.mine ? 'mine' : 'theirs');
+    bubble.dataset.messageId = String(item.id);
+    const text = document.createElement('div');
+    text.className = 'ems-chat-body';
+    text.textContent = item.text; // Render user text as text, never as HTML.
+    const time = document.createElement('time');
+    const d = new Date(item.created_at);
+    time.textContent = Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    bubble.append(text, time);
+    history.appendChild(bubble);
+  }
+  async function update() {
+    if (document.visibilityState !== 'visible') return;
+    try {
+      const response = await fetch({{ url_for('employee_conversation_updates', peer_id=peer.user_id) | tojson }} + '?after=' + latest, {credentials:'same-origin', cache:'no-store'});
+      if (!response.ok) return;
+      const data = await response.json();
+      for (const item of data.messages) {
+        if (item.id <= latest) continue;
+        document.getElementById('ems-no-messages')?.remove();
+        appendMessage(item); latest = item.id;
+      }
+      if (data.messages.length) history.scrollTop = history.scrollHeight;
+    } catch (_error) { /* The next poll can retry. */ }
+  }
+  setInterval(update, 12000);
+})();
+</script>
+{% endblock %}

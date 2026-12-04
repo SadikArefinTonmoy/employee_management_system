@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Main Admin Sign Up | Employee Management System{% endblock %}
+{% block content %}
+<section class="login-wrap"><div class="card login-card">
+  <div class="eyebrow">SECURE FIRST-TIME SETUP</div>
+  <h1>Main Admin Sign Up</h1>
+  {% if available %}
+    <p class="muted">Only the authorized owner with the private setup code can register. This registration can be completed once.</p>
+    <form class="form" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Admin Username <input value="{{ owner_username }}" disabled></label>
+      <label>Private Setup Code <input type="password" name="signup_code" autocomplete="off" required></label>
+      <label>Create Password <input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+      <label>Confirm Password <input type="password" name="confirm_password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+      <button class="btn primary full" type="submit">Create Main Admin</button>
+    </form>
+  {% else %}
+    <p class="muted">Main Admin Sign Up is currently closed or has already been used. Existing administrators can sign in, then create other accounts under Accounts.</p>
+  {% endif %}
+  <p><a href="{{ url_for('login') }}">Back to Sign In</a></p>
+</div></section>
+{% endblock %}

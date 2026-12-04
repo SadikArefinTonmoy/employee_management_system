@@ -24,13 +24,13 @@ Open MySQL Workbench and connect to your MySQL Server using an administrator acc
 
 Execute the following SQL scripts in order:
 
-1. `sql/01_schema_v1.sql` — Creates the `employee_management_system` database and its 26 tables.
-2. `sql/02_demo_setup.sql` — Inserts demonstration records, including a fictional factory, sample employees W001 and W002, salary grades, and payroll policies.
+1. `database/sql/01_schema_v1.sql` — Creates the `employee_management_system` database and its 26 tables.
+2. `database/sql/02_demo_setup.sql` — Inserts demonstration records, including a fictional factory, sample employees W001 and W002, salary grades, and payroll policies.
 
 **Step 3: Create the MySQL Application User**
 
-1. Copy `sql/03_create_app_user.example.sql`.
-2. Save the copy as `sql/03_create_app_user.sql`.
+1. Copy `database/sql/03_create_app_user.example.sql`.
+2. Save the copy as `database/sql/03_create_app_user.sql`.
 3. Replace `REPLACE_WITH_A_STRONG_PASSWORD` with a strong, unique password.
 4. Execute the copied SQL script in MySQL Workbench using the administrator account.
 5. Keep the original example file unchanged.
@@ -178,7 +178,7 @@ For detailed project features, database structure, and technical information, re
 - `README.md` — Main project documentation
 - `docs/ER_DIAGRAM.md` — Database relationship documentation
 - `docs/TEST_CHECKLIST.md` — System testing checklist
-- `sql/05_sql_queries_for_viva.sql` — SQL demonstration queries for the DBMS viva
+- `database/sql/05_sql_queries_for_viva.sql` — SQL demonstration queries for the DBMS viva
 
 ---
 

@@ -4,7 +4,7 @@
 **Stack:** Python 3.11+ · Flask · MySQL 8.0.16+ · HTML/CSS/JavaScript · MySQL Workbench  
 **Context:** Fictional Bangladesh garment factory; suitable for a 3-person university team.  
 **Project version:** 2.0 — newly reconstructed from the earlier course prototype, with mid-month employee exits and final salary settlement.
-5. Copy `sql/03_create_app_user.example.sql` to `sql/03_create_app_user.sql`. Replace the example password with a strong password. Execute the copied SQL file in MySQL Workbench and use the same password in your local `.env` file. Never upload actual passwords to GitHub.
+5. Copy `database/sql/03_create_app_user.example.sql` to `database/sql/03_create_app_user.sql`. Replace the example password with a strong password. Execute the copied SQL file in MySQL Workbench and use the same password in your local `.env` file. Never upload actual passwords to GitHub.
 ## What is included?
 
 - Admin login with hashed password and CSRF protection.
@@ -27,10 +27,10 @@
 
 **2. Prepare MySQL in Workbench** (sign in as your MySQL admin user). Execute these scripts IN ORDER using `File > Open SQL Script` and the lightning-bolt Execute button:
 
-1. `sql/01_schema_v1.sql` — database `employee_management_system`, 26 tables
-2. `sql/02_demo_setup.sql` — fictional factory, departments, positions, salary policy and TWO example workers W001/W002
-3. Copy `sql/03_create_app_user.example.sql` to `sql/03_create_app_user.sql`. Replace the example password with your own strong password. Run the copied SQL file in MySQL Workbench and use the same password in your local `.env` file. Never upload real passwords to GitHub.
-4. Optional: `sql/04_sample_workers.sql` adds W003; `sql/06_optional_advanced_sql.sql` adds views/procedures for demonstration.
+1. `database/sql/01_schema_v1.sql` — database `employee_management_system`, 26 tables
+2. `database/sql/02_demo_setup.sql` — fictional factory, departments, positions, salary policy and TWO example workers W001/W002
+3. Copy `database/sql/03_create_app_user.example.sql` to `database/sql/03_create_app_user.sql`. Replace the example password with your own strong password. Run the copied SQL file in MySQL Workbench and use the same password in your local `.env` file. Never upload real passwords to GitHub.
+4. Optional: `database/sql/04_sample_workers.sql` adds W003; `database/sql/06_optional_advanced_sql.sql` adds views/procedures for demonstration.
 
 **3. Configure:** In the project folder, copy `.env.example` to `.env` and edit it with Notepad. Example:
 
@@ -118,7 +118,7 @@ Net settlement = prorated regular wage + overtime + reviewed extra dues − revi
 - `audit_logs` record meaningful changes, salary-grade versions and `policy_snapshot` preserve historical context.
 - Proper foreign keys prevent orphan references.
 
-See `docs/ER_DIAGRAM.md` and `sql/05_sql_queries_for_viva.sql` for relational diagrams and SQL.
+See `docs/ER_DIAGRAM.md` and `database/sql/05_sql_queries_for_viva.sql` for relational diagrams and SQL.
 
 ## Testing and project status
 
@@ -144,3 +144,20 @@ Create a shared **GitHub repository**. All three should make meaningful commits,
 For complete installation and configuration instructions, see:
 
 [English Setup Guide](SETUP_GUIDE_EN.md)
+
+## Version 3.0 — Compact Navigation, Main Admin Signup, Private Messaging
+
+See [v3 source code map](docs/CODE_STRUCTURE_v3.md).
+Run `database/sql/09_private_employee_chat.sql` in both local and online databases **before** deploying v3.
+Admin signup is disabled by default. To authorize a one-time Main Admin signup,
+set `ADMIN_SIGNUP_ENABLED=1`, `OWNER_ADMIN_USERNAME`, and a random, private
+24+ character `ADMIN_SIGNUP_CODE` in `.env` or Render environment variables.
+Turn signup off again immediately after account creation. Normal account provisioning
+remains available on the Accounts page.
+Employee and supervisor accounts linked to active workers may send private text messages
+within their factory. MySQL stores messages; this is **not end-to-end encrypted**.
+
+
+## Updated project folders (v3.3)
+Python logic: `backend/` (entry point remains `app.py`). UI: `frontend/templates/` and `frontend/static/`. MySQL scripts: `database/sql/`. See `docs/PROJECT_STRUCTURE_v33.md`.
+The login/role rules, complaint lifecycle, payroll calculation and database schema are unchanged.

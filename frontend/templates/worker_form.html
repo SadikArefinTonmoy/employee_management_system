@@ -21,13 +21,13 @@
       <label>Department *
         <select name="department_id" required>
           <option value="">Select department</option>
-          {% for d in departments %}<option value="{{ d.department_id }}" {% if worker.get('department_id')|string == d.department_id|string %}selected{% endif %}>{{ d.department_name }} (Factory {{ d.factory_id }}){% if not d.is_active %} — Inactive{% endif %}</option>{% endfor %}
+          {% for d in departments %}<option value="{{ d.department_id }}" {% if worker.get('department_id')|string == d.department_id|string %}selected{% endif %}>{{ d.department_name }}{% if not d.is_active %} — Inactive{% endif %}</option>{% endfor %}
         </select>
       </label>
       <label>Designation *
         <select name="designation_id" required>
           <option value="">Select designation</option>
-          {% for d in designations %}<option value="{{ d.designation_id }}" {% if worker.get('designation_id')|string == d.designation_id|string %}selected{% endif %}>{{ d.designation_name }} (Factory {{ d.factory_id }}){% if not d.is_active %} — Inactive{% endif %}</option>{% endfor %}
+          {% for d in designations %}<option value="{{ d.designation_id }}" {% if worker.get('designation_id')|string == d.designation_id|string %}selected{% endif %}>{{ d.designation_name }}{% if not d.is_active %} — Inactive{% endif %}</option>{% endfor %}
         </select>
       </label>
       <label>Employment status
@@ -36,7 +36,7 @@
         </select>
       </label>
     </div>
-    <p class="muted small">Department and designation must belong to the selected factory. This is verified in Python and in MySQL foreign key constraints.</p>
+    
     <div class="button-row"><button class="btn primary" type="submit">{{ 'Save Changes' if worker.get('worker_id') else 'Create Worker' }}</button><a class="btn secondary" href="{{ url_for('workers') }}">Cancel</a></div>
   </form>
 </section>

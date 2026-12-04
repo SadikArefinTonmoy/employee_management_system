@@ -10,7 +10,7 @@ import json
 import mysql.connector
 from flask import abort, flash, redirect, render_template, request, session, url_for
 
-from salary_math import cash, month_bounds, prorate, date_span
+from backend.salary_calculations import cash, month_bounds, prorate, date_span
 
 
 def form_date(value):

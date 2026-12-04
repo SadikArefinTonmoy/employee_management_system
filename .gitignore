@@ -26,3 +26,9 @@ sql/03_create_app_user.sql
 .vscode/
 .DS_Store
 Thumbs.db
+database/sql/03_create_app_user.sql
+database/sql/*_online.sql
+database/sql/*backup*.sql
+database/sql/*dump*.sql
+database/sql/EMS_demo_data_online.sql
+database/sql/EMS_schema_online.sql

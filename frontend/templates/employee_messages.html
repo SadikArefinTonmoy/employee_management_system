@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Employee Messages | Employee Management System{% endblock %}
+{% block content %}
+<div class="heading"><div><div class="eyebrow">PRIVATE MESSAGING</div><h1>Private Messages</h1></div></div>
+<section class="card"><h2>Colleagues</h2>
+  <div class="ems-chat-directory">
+  {% for c in colleagues %}
+    <a class="ems-chat-colleague" href="{{ url_for('employee_conversation', peer_id=c.user_id) }}">
+      <span class="ems-avatar" aria-hidden="true">{{ c.full_name[:1]|upper }}</span>
+      <span><strong>{{ c.full_name }}</strong><small>{{ c.worker_code }}</small></span>
+      <span class="ems-chat-colleague-icon" title="Start chat" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5Z"/></svg></span>
+    </a>
+  {% else %}<p class="muted">No other active colleagues in your role are available.</p>{% endfor %}
+  </div>
+</section>
+
+{% endblock %}
